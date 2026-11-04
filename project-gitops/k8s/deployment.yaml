@@ -16,6 +16,6 @@ spec:
     spec:
       containers:
       - name: web-server
-        image: rafael17cordeiro/cloud-project-web:v1
+        image: rafael17cordeiro/cloud-project-web:v2
         ports:
         - containerPort: 80
