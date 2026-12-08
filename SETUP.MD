@@ -1,4 +1,4 @@
-x# Self-Healing Verification
+# Self-Healing Verification
 
 Kubernetes continuously reconciles the actual cluster state against the desired state declared in `k8s/deployment.yaml` (`replicas: 2`). If a Pod crashes or is deleted, the Deployment controller automatically provisions a replacement Pod with zero manual intervention.
 
