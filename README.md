@@ -1,83 +1,83 @@
-# GitOps Continuous Delivery Pipeline with ArgoCD & K3s
+# k3s-argocd-gitops
 
-An automated, cloud-native Continuous Delivery (CD) workflow implementing **GitOps** principles. This project demonstrates how application updates are containerized, versioned, and automatically reconciled into a Kubernetes cluster without manual server intervention.
+Automated GitOps Continuous Delivery pipeline using **ArgoCD**, **K3s**, **Docker**, and **GitHub**.
 
 ---
 
-## Architecture & Tech Stack
+## Overview
 
-| Layer                      | Technology           | Role in Architecture                                                                                                |
-| :------------------------- | :------------------- | :------------------------------------------------------------------------------------------------------------------ |
-| **Containerization**       | **Docker**           | Packages the web application (`index.html`) and Nginx web server into an immutable, portable container image.       |
-| **Container Registry**     | **Docker Hub**       | Hosts versioned container images (`rafael17cordeiro/cloud-project-web`) accessible by the cluster.                  |
-| **Single Source of Truth** | **GitHub**           | Stores declarative Kubernetes manifests (`k8s/*.yaml`). All infrastructure changes are version-controlled.          |
-| **GitOps Operator**        | **ArgoCD**           | Continuously monitors the Git repository and reconciles any drift between the desired state and live cluster state. |
-| **Orchestration**          | **Kubernetes (K3s)** | Manages container lifecycle, rolling updates (zero downtime), load balancing, and self-healing inside WSL/Ubuntu.   |
+This project implements a declarative **GitOps** workflow where Git acts as the single source of truth for both application source code and Kubernetes infrastructure manifests. Any version update pushed to the container registry and declared in `k8s/deployment.yaml` is automatically detected and reconciled into the cluster with zero downtime.
+
+---
+
+## Architecture
+
+```text
+Developer ──▶ Docker Hub (Container Registry)
+    │
+    └──▶ GitHub (Single Source of Truth) ◀── ArgoCD (Reconciliation Loop) ──▶ K3s Cluster
+```
+
+| Component               | Technology              | Responsibility                                                            |
+| :---------------------- | :---------------------- | :------------------------------------------------------------------------ |
+| **Runtime & Packaging** | Docker (`nginx:alpine`) | Packages static web assets into immutable container images.               |
+| **Image Registry**      | Docker Hub              | Stores versioned images (`rafael17cordeiro/cloud-project-web`).           |
+| **Source of Truth**     | GitHub                  | Hosts application code and declarative Kubernetes manifests.              |
+| **GitOps Operator**     | ArgoCD                  | Monitors Git state and reconciles cluster drift automatically.            |
+| **Orchestration**       | Kubernetes (K3s)        | Handles pod lifecycle, rolling updates, load balancing, and self-healing. |
 
 ---
 
 ## Repository Structure
 
-project-gitops/
-├── index.html # Web application source code
-├── Dockerfile # Recipe to build the Nginx-based container image
-├── README.md # Project documentation
+```text
+k3s-argocd-gitops/
+├── index.html          # Web application UI
+├── Dockerfile          # Nginx container build definition
+├── README.md           # Project documentation
 └── k8s/
-├── deployment.yaml # Declarative specification of Pods, replicas, and image tags
-└── service.yaml # ClusterIP Service routing internal traffic to healthy Pods
+    ├── deployment.yaml # Pod replicas, container image tag, and rollout spec
+    └── service.yaml    # ClusterIP internal service definition
+```
 
 ---
 
-## End-to-End GitOps Workflow
+## Operations Guide
 
-1. **Build & Push (Developer):** The developer updates `index.html`, builds a new tagged Docker image (e.g., `:v5`), and pushes it to Docker Hub.
-2. **Declarative Commit:** The developer updates the `image:` tag in `k8s/deployment.yaml` and pushes the commit to the `main` branch on GitHub.
-3. **Continuous Monitoring (ArgoCD):** ArgoCD detects the commit divergence in `project-gitops/k8s` and triggers a synchronization with the Kubernetes API.
-4. **Rolling Update & Self-Healing (K3s):** K3s pulls the new image from Docker Hub, spins up updated Pods, verifies readiness, and terminates old Pods with **zero downtime**.
+### 1. Environment Setup (Windows + WSL/K3s)
 
----
+Ensure **Docker Desktop** is running, configure kubeconfig permissions, and open local port-forwarding tunnels:
 
-## Quick Start & Operations Guide
+```powershell
+# Configure user kubeconfig access in WSL
+wsl sh -c 'sudo service k3s start || sudo systemctl start k3s; mkdir -p ~/.kube && sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown "$(id -u):$(id -g)" ~/.kube/config && chmod 600 ~/.kube/config'
 
-### 1. Environment Initialization (Windows + WSL/K3s)
+# Terminal 1: ArgoCD UI (https://localhost:8085)
+wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl port-forward svc/argocd-server -n argocd 8085:443 --address 0.0.0.0'
 
-Ensure **Docker Desktop** is running, grant read permissions to the K3s kubeconfig, and open local port-forwarding tunnels:
+# Terminal 2: Web Application (http://localhost:8081)
+wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl port-forward svc/cloud-project-service 8081:80'
+```
 
-# Grant read access to K3s configuration
+### 2. Release & Deployment Workflow
 
-wsl sudo chmod 644 /etc/rancher/k3s/k3s.yaml
-
-# Terminal 1: Expose ArgoCD UI (https://localhost:8085)
-
-wsl kubectl port-forward svc/argocd-server -n argocd 8085:443 --address 0.0.0.0
-
-# Terminal 2: Expose Web Application (http://localhost:8081)
-
-wsl kubectl port-forward svc/cloud-project-service 8081:80
-
-### 2. Deploying a New Release (e.g., `v5`)
-
-# Build and push the new container image
-
+```powershell
+# 1. Build and push a new versioned image
 docker build -t rafael17cordeiro/cloud-project-web:v5 .
 docker push rafael17cordeiro/cloud-project-web:v5
 
-# Update k8s/deployment.yaml to use :v5, then commit and push
-
-git add k8s/deployment.yaml
-git commit -m "Deploy version 5 of the web application"
+# 2. Update the image tag in k8s/deployment.yaml, then commit and push
+git add .
+git commit -m "Release version 5"
 git push origin main
+```
 
-### 3. Verification & Diagnostics
+### 3. Cluster Verification
 
-# Verify running Pods and readiness status
+```powershell
+# Check pod health and rollout status
+wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl get pods'
 
-wsl kubectl get pods
-
-# Verify active ClusterIP Service
-
-wsl kubectl get svc
-
-# Inspect deployment image version and events
-
-wsl kubectl describe deployment cloud-project-deployment
+# Inspect active deployment image and events
+wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl describe deployment cloud-project-deployment'
+```
