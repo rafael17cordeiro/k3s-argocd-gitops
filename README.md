@@ -6,14 +6,14 @@ Automated GitOps Continuous Delivery pipeline using **ArgoCD**, **K3s**, **Docke
 
 ## Why This Project & Problems Solved
 
-Traditional server deployments—such as logging into a machine manually, copying files, or running ad-hoc commands—are slow, hard to audit, error-prone, and prone to environment drift. This project applies **GitOps** principles so infrastructure and application releases are declarative, versioned in Git, and automatically reconciled into Kubernetes[cite: 11, 14, 15].
+Traditional server deployments—such as logging into a machine manually, copying files, or running ad-hoc commands—are slow, hard to audit, error-prone, and prone to environment drift. This project applies **GitOps** principles so infrastructure and application releases are declarative, versioned in Git, and automatically reconciled into Kubernetes.
 
-| Layer | Technology | Problem Solved |
-| :--- | :--- | :--- |
-| **Packaging** | Docker (`nginx:alpine`) | Eliminates environment mismatches by bundling the app and web server into an immutable image[cite: 11, 12]. |
-| **Registry** | Docker Hub | Centralizes versioned images (`rafael17cordeiro/cloud-project-web`) so the cluster can pull them independently[cite: 11, 14]. |
-| **Source of Truth** | GitHub | Tracks every change in version history with full auditability and easy rollback via Git commits[cite: 11]. |
-| **GitOps & Orchestration** | ArgoCD + K3s | Automates continuous delivery, zero-downtime rolling updates, and self-healing without manual cluster edits[cite: 11, 15, 16]. |
+| Layer                      | Technology              | Problem Solved                                                                                                  |
+| :------------------------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| **Packaging**              | Docker (`nginx:alpine`) | Eliminates environment mismatches by bundling the app and web server into an immutable image.                   |
+| **Registry**               | Docker Hub              | Centralizes versioned images (`rafael17cordeiro/cloud-project-web`) so the cluster can pull them independently. |
+| **Source of Truth**        | GitHub                  | Tracks every change in version history with full auditability and easy rollback via Git commits.                |
+| **GitOps & Orchestration** | ArgoCD + K3s            | Automates continuous delivery, zero-downtime rolling updates, and self-healing without manual cluster edits     |
 
 ---
 
