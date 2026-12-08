@@ -4,9 +4,16 @@ Automated GitOps Continuous Delivery pipeline using **ArgoCD**, **K3s**, **Docke
 
 ---
 
-## Overview
+## Why This Project & Problems Solved
 
-This project implements a declarative **GitOps** workflow where Git acts as the single source of truth for both application source code and Kubernetes infrastructure manifests. Any version update pushed to the container registry and declared in `k8s/deployment.yaml` is automatically detected and reconciled into the cluster with zero downtime.
+Traditional server deployments—such as logging into a machine manually, copying files, or running ad-hoc commands—are slow, hard to audit, error-prone, and prone to environment drift. This project applies **GitOps** principles so infrastructure and application releases are declarative, versioned in Git, and automatically reconciled into Kubernetes[cite: 11, 14, 15].
+
+| Layer | Technology | Problem Solved |
+| :--- | :--- | :--- |
+| **Packaging** | Docker (`nginx:alpine`) | Eliminates environment mismatches by bundling the app and web server into an immutable image[cite: 11, 12]. |
+| **Registry** | Docker Hub | Centralizes versioned images (`rafael17cordeiro/cloud-project-web`) so the cluster can pull them independently[cite: 11, 14]. |
+| **Source of Truth** | GitHub | Tracks every change in version history with full auditability and easy rollback via Git commits[cite: 11]. |
+| **GitOps & Orchestration** | ArgoCD + K3s | Automates continuous delivery, zero-downtime rolling updates, and self-healing without manual cluster edits[cite: 11, 15, 16]. |
 
 ---
 
@@ -17,14 +24,6 @@ Developer ──▶ Docker Hub (Container Registry)
     │
     └──▶ GitHub (Single Source of Truth) ◀── ArgoCD (Reconciliation Loop) ──▶ K3s Cluster
 ```
-
-| Component               | Technology              | Responsibility                                                            |
-| :---------------------- | :---------------------- | :------------------------------------------------------------------------ |
-| **Runtime & Packaging** | Docker (`nginx:alpine`) | Packages static web assets into immutable container images.               |
-| **Image Registry**      | Docker Hub              | Stores versioned images (`rafael17cordeiro/cloud-project-web`).           |
-| **Source of Truth**     | GitHub                  | Hosts application code and declarative Kubernetes manifests.              |
-| **GitOps Operator**     | ArgoCD                  | Monitors Git state and reconciles cluster drift automatically.            |
-| **Orchestration**       | Kubernetes (K3s)        | Handles pod lifecycle, rolling updates, load balancing, and self-healing. |
 
 ---
 
