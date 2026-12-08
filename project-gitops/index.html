@@ -1,416 +1,516 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" class="h-full bg-slate-950 text-slate-100">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitOps Cloud Project v1</title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Orbitron & Share Tech Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitOps Cloud Project v5</title>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            orbitron: ['Orbitron', 'sans-serif'],
-            mono: ['Share Tech Mono', 'monospace'],
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Orbitron & Share Tech Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              orbitron: ["Orbitron", "sans-serif"],
+              mono: ["Share Tech Mono", "monospace"],
+            },
+            colors: {
+              cyber: {
+                cyan: "#00f0ff",
+                blue: "#0066ff",
+                magenta: "#ff0055",
+                dark: "#030712",
+                glass: "rgba(6, 18, 36, 0.65)",
+              },
+            },
           },
-          colors: {
-            cyber: {
-              cyan: '#00f0ff',
-              blue: '#0066ff',
-              magenta: '#ff0055',
-              dark: '#030712',
-              glass: 'rgba(6, 18, 36, 0.65)'
+        },
+      };
+    </script>
+
+    <style>
+      /* Neon Glow & Glitch Animations */
+      .neon-text-glow {
+        text-shadow:
+          0 0 5px rgba(0, 240, 255, 0.8),
+          0 0 15px rgba(0, 240, 255, 0.5),
+          0 0 30px rgba(0, 240, 255, 0.3),
+          0 0 50px rgba(0, 102, 255, 0.2);
+      }
+
+      .neon-border-glow {
+        box-shadow:
+          0 0 15px rgba(0, 240, 255, 0.25),
+          inset 0 0 15px rgba(0, 240, 255, 0.1);
+      }
+
+      /* Subtle Glitch Animation */
+      @keyframes cyber-glitch {
+        0%,
+        95%,
+        100% {
+          transform: translate(0);
+          text-shadow:
+            0 0 10px rgba(0, 240, 255, 0.8),
+            0 0 20px rgba(0, 240, 255, 0.4);
+        }
+        96% {
+          transform: translate(-3px, 1px);
+          text-shadow:
+            -2px 0 #ff0055,
+            2px 0 #00f0ff;
+        }
+        97% {
+          transform: translate(3px, -1px);
+          text-shadow:
+            2px 0 #ff0055,
+            -2px 0 #00f0ff;
+        }
+        98% {
+          transform: translate(-1px, -2px);
+          text-shadow:
+            -1px 0 #ff0055,
+            1px 0 #00f0ff;
+        }
+      }
+
+      .animate-glitch {
+        animation: cyber-glitch 4s infinite linear alternate-reverse;
+      }
+
+      /* Blinking Terminal Cursor */
+      @keyframes cursor-blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .terminal-cursor {
+        display: inline-block;
+        width: 0.55em;
+        height: 1.1em;
+        background-color: #00f0ff;
+        vertical-align: sub;
+        margin-left: 0.15em;
+        box-shadow: 0 0 10px #00f0ff;
+        animation: cursor-blink 0.9s step-end infinite;
+      }
+
+      /* CRT Scanline Overlay */
+      .crt-overlay {
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0) 50%,
+          rgba(0, 0, 0, 0.35) 50%,
+          rgba(0, 0, 0, 0.35)
+        );
+        background-size: 100% 4px;
+      }
+
+      /* Grid Overlay */
+      .bg-cyber-grid {
+        background-size: 40px 40px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(0, 240, 255, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(0, 240, 255, 0.03) 1px,
+            transparent 1px
+          );
+      }
+    </style>
+  </head>
+
+  <body
+    class="h-full overflow-hidden bg-cyber-dark font-mono relative select-none"
+  >
+    <!-- Interactive Network Canvas -->
+    <canvas
+      id="cloud-canvas"
+      class="absolute inset-0 z-0 pointer-events-auto"
+    ></canvas>
+
+    <!-- Cyberpunk Background Grid & Vignette -->
+    <div class="absolute inset-0 z-10 bg-cyber-grid pointer-events-none"></div>
+    <div
+      class="absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-slate-950/70 to-slate-950 pointer-events-none"
+    ></div>
+
+    <!-- CRT Scanlines Toggle Layer -->
+    <div
+      id="crt-layer"
+      class="absolute inset-0 z-20 crt-overlay pointer-events-none opacity-80 transition-opacity duration-300"
+    ></div>
+
+    <!-- Main Container -->
+    <div
+      class="relative z-30 h-full w-full flex flex-col justify-between p-4 sm:p-8 pointer-events-none"
+    >
+      <!-- TOP BAR: Status & Controls -->
+      <header
+        class="w-full flex items-center justify-between pointer-events-auto"
+      >
+        <!-- Left: Node Status -->
+        <div
+          class="flex items-center space-x-3 bg-cyber-dark/80 backdrop-blur-md border border-cyan-500/30 px-3 py-1.5 rounded-md"
+        >
+          <span class="relative flex h-3 w-3">
+            <span
+              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"
+            ></span>
+            <span
+              class="relative inline-flex rounded-full h-3 w-3 bg-cyan-500"
+            ></span>
+          </span>
+          <div class="text-xs tracking-wider">
+            <span class="text-slate-400">CLUSTER:</span>
+            <span class="text-cyan-400 font-bold ml-1">US-EAST-GITOPS</span>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Actions -->
+        <div class="flex items-center space-x-3">
+          <!-- Audio Toggle -->
+          <button
+            id="btn-sound"
+            onclick="toggleAudio()"
+            class="bg-cyber-dark/80 hover:bg-cyan-950/60 border border-cyan-500/30 hover:border-cyan-400 text-cyan-400 text-xs px-3 py-1.5 rounded-md transition-all flex items-center gap-2"
+          >
+            <svg
+              id="icon-sound"
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+              ></path>
+            </svg>
+            <span id="sound-text">AUDIO: ON</span>
+          </button>
+
+          <!-- CRT Toggle -->
+          <button
+            id="btn-crt"
+            onclick="toggleCRT()"
+            class="bg-cyber-dark/80 hover:bg-cyan-950/60 border border-cyan-500/30 hover:border-cyan-400 text-cyan-400 text-xs px-3 py-1.5 rounded-md transition-all"
+          >
+            CRT SCANLINES: ON
+          </button>
+        </div>
+      </header>
+
+      <!-- CENTER HUD: The Requested Title -->
+      <main
+        class="my-auto flex flex-col items-center justify-center pointer-events-auto"
+      >
+        <!-- Futuristic Glass HUD Card -->
+        <div
+          class="relative max-w-4xl w-full mx-auto p-8 sm:p-14 bg-cyber-glass backdrop-blur-xl border border-cyan-500/30 rounded-2xl neon-border-glow transition-all duration-500 hover:border-cyan-400/60"
+        >
+          <!-- Tech Corner Accents -->
+          <div
+            class="absolute -top-1 -left-1 w-6 h-6 border-t-2 border-l-2 border-cyan-400"
+          ></div>
+          <div
+            class="absolute -top-1 -right-1 w-6 h-6 border-t-2 border-r-2 border-cyan-400"
+          ></div>
+          <div
+            class="absolute -bottom-1 -left-1 w-6 h-6 border-b-2 border-l-2 border-cyan-400"
+          ></div>
+          <div
+            class="absolute -bottom-1 -right-1 w-6 h-6 border-b-2 border-r-2 border-cyan-400"
+          ></div>
+
+          <!-- Top Badge -->
+          <div
+            class="flex items-center justify-between mb-6 border-b border-cyan-500/20 pb-3 text-xs tracking-widest text-cyan-400/80"
+          >
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-block w-2 h-2 bg-cyan-400 rounded-full animate-pulse"
+              ></span>
+              <span>GITOPS PIPELINE ACTIVE</span>
+            </div>
+            <span id="system-time">00:00:00 UTC</span>
+          </div>
+
+          <!-- MAIN TITLE (Typed dynamically) -->
+          <div class="py-4 text-center">
+            <h1
+              id="typewriter-text"
+              class="font-orbitron text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-wider leading-tight min-h-[1.3em]"
+            >
+              <!-- Written by JavaScript -->
+            </h1>
+          </div>
+
+          <!-- Bottom Metadata Ticker -->
+          <div
+            class="mt-8 pt-4 border-t border-cyan-500/20 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-4"
+          >
+            <div class="flex items-center space-x-4">
+              <div>
+                NODE: <span class="text-cyan-300 font-bold">K8S-MAIN-01</span>
+              </div>
+              <div>
+                LATENCY:
+                <span id="ping-text" class="text-emerald-400 font-bold"
+                  >14ms</span
+                >
+              </div>
+            </div>
+            <div class="text-cyan-500/60 tracking-widest">
+              SECURE CLOUD ENVIRONMENT
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- BOTTOM BAR: Telemetry Stats -->
+      <footer
+        class="w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 pointer-events-auto"
+      >
+        <div>
+          BUILD STATUS: <span class="text-cyan-400">SUCCESSFUL (0x8F92)</span>
+        </div>
+        <div class="flex gap-6">
+          <span>AWS / AZURE / GCP</span>
+          <span>TERRAFORM READY</span>
+          <span>DOCKER CONTAINERS: 12/12</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+      // --- Audio Synthesizer (Web Audio API) ---
+      let audioEnabled = true;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx) audioCtx = new AudioCtx();
+      }
+
+      function playTechSound(freq = 800, type = "sine", duration = 0.05) {
+        if (!audioEnabled) return;
+        try {
+          initAudio();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioCtx.currentTime + duration,
+          );
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          // Audio playback prevented or unsupported
+        }
+      }
+
+      function toggleAudio() {
+        audioEnabled = !audioEnabled;
+        const btnText = document.getElementById("sound-text");
+        btnText.innerText = audioEnabled ? "AUDIO: ON" : "AUDIO: OFF";
+        if (audioEnabled) playTechSound(1200, "triangle", 0.1);
+      }
+
+      // --- CRT Scanlines Toggle ---
+      let crtEnabled = true;
+      function toggleCRT() {
+        crtEnabled = !crtEnabled;
+        const crtLayer = document.getElementById("crt-layer");
+        const crtBtn = document.getElementById("btn-crt");
+        if (crtEnabled) {
+          crtLayer.style.opacity = "0.8";
+          crtBtn.innerText = "CRT SCANLINES: ON";
+        } else {
+          crtLayer.style.opacity = "0";
+          crtBtn.innerText = "CRT SCANLINES: OFF";
+        }
+        playTechSound(600, "square", 0.08);
+      }
+
+      // --- Typewriter Effect ---
+      const targetText = "My Cloud Computing Project - v5";
+      const typewriterElement = document.getElementById("typewriter-text");
+      let charIndex = 0;
+
+      function typeNextChar() {
+        if (charIndex <= targetText.length) {
+          const currentText = targetText.slice(0, charIndex);
+          typewriterElement.innerHTML =
+            currentText + '<span class="terminal-cursor"></span>';
+          playTechSound(400 + Math.random() * 600, "sine", 0.03);
+          charIndex++;
+          setTimeout(typeNextChar, 70 + Math.random() * 40);
+        } else {
+          // Typing finished: apply neon glow & glitch
+          typewriterElement.innerHTML = targetText;
+          typewriterElement.classList.add("neon-text-glow", "animate-glitch");
+          playTechSound(1200, "triangle", 0.2);
+        }
+      }
+
+      // --- Live System Clock & Fake Ping Ticker ---
+      function updateSystemTime() {
+        const now = new Date();
+        document.getElementById("system-time").innerText =
+          now.toUTCString().split(" ")[4] + " UTC";
+      }
+      setInterval(updateSystemTime, 1000);
+      updateSystemTime();
+
+      setInterval(() => {
+        const pingVal = Math.floor(10 + Math.random() * 8);
+        document.getElementById("ping-text").innerText = `${pingVal}ms`;
+      }, 3000);
+
+      // --- Canvas Cloud Node Particle Physics ---
+      const canvas = document.getElementById("cloud-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let mouse = { x: null, y: null, radius: 150 };
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initParticles();
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.x;
+        mouse.y = e.y;
+      });
+      window.addEventListener("mouseleave", () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      class Particle {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.vx = (Math.random() - 0.5) * 1.2;
+          this.vy = (Math.random() - 0.5) * 1.2;
+          this.radius = Math.random() * 2 + 1;
+          this.baseAlpha = Math.random() * 0.5 + 0.3;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+
+          // Bounce on boundaries
+          if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+          // Mouse interaction (repulsion)
+          if (mouse.x && mouse.y) {
+            const dx = mouse.x - this.x;
+            const dy = mouse.y - this.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < mouse.radius) {
+              const force = (mouse.radius - dist) / mouse.radius;
+              this.x -= (dx / dist) * force * 3;
+              this.y -= (dy / dist) * force * 3;
             }
           }
         }
-      }
-    }
-  </script>
 
-  <style>
-    /* Neon Glow & Glitch Animations */
-    .neon-text-glow {
-      text-shadow: 
-        0 0 5px rgba(0, 240, 255, 0.8),
-        0 0 15px rgba(0, 240, 255, 0.5),
-        0 0 30px rgba(0, 240, 255, 0.3),
-        0 0 50px rgba(0, 102, 255, 0.2);
-    }
-
-    .neon-border-glow {
-      box-shadow: 
-        0 0 15px rgba(0, 240, 255, 0.25),
-        inset 0 0 15px rgba(0, 240, 255, 0.1);
-    }
-
-    /* Subtle Glitch Animation */
-    @keyframes cyber-glitch {
-      0%, 95%, 100% {
-        transform: translate(0);
-        text-shadow: 0 0 10px rgba(0, 240, 255, 0.8), 0 0 20px rgba(0, 240, 255, 0.4);
-      }
-      96% {
-        transform: translate(-3px, 1px);
-        text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff;
-      }
-      97% {
-        transform: translate(3px, -1px);
-        text-shadow: 2px 0 #ff0055, -2px 0 #00f0ff;
-      }
-      98% {
-        transform: translate(-1px, -2px);
-        text-shadow: -1px 0 #ff0055, 1px 0 #00f0ff;
-      }
-    }
-
-    .animate-glitch {
-      animation: cyber-glitch 4s infinite linear alternate-reverse;
-    }
-
-    /* Blinking Terminal Cursor */
-    @keyframes cursor-blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-
-    .terminal-cursor {
-      display: inline-block;
-      width: 0.55em;
-      height: 1.1em;
-      background-color: #00f0ff;
-      vertical-align: sub;
-      margin-left: 0.15em;
-      box-shadow: 0 0 10px #00f0ff;
-      animation: cursor-blink 0.9s step-end infinite;
-    }
-
-    /* CRT Scanline Overlay */
-    .crt-overlay {
-      background: linear-gradient(
-        to bottom,
-        rgba(255,255,255,0),
-        rgba(255,255,255,0) 50%,
-        rgba(0, 0, 0, 0.35) 50%,
-        rgba(0, 0, 0, 0.35)
-      );
-      background-size: 100% 4px;
-    }
-
-    /* Grid Overlay */
-    .bg-cyber-grid {
-      background-size: 40px 40px;
-      background-image: 
-        linear-gradient(to right, rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-    }
-  </style>
-</head>
-
-<body class="h-full overflow-hidden bg-cyber-dark font-mono relative select-none">
-
-  <!-- Interactive Network Canvas -->
-  <canvas id="cloud-canvas" class="absolute inset-0 z-0 pointer-events-auto"></canvas>
-
-  <!-- Cyberpunk Background Grid & Vignette -->
-  <div class="absolute inset-0 z-10 bg-cyber-grid pointer-events-none"></div>
-  <div class="absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-slate-950/70 to-slate-950 pointer-events-none"></div>
-
-  <!-- CRT Scanlines Toggle Layer -->
-  <div id="crt-layer" class="absolute inset-0 z-20 crt-overlay pointer-events-none opacity-80 transition-opacity duration-300"></div>
-
-  <!-- Main Container -->
-  <div class="relative z-30 h-full w-full flex flex-col justify-between p-4 sm:p-8 pointer-events-none">
-    
-    <!-- TOP BAR: Status & Controls -->
-    <header class="w-full flex items-center justify-between pointer-events-auto">
-      <!-- Left: Node Status -->
-      <div class="flex items-center space-x-3 bg-cyber-dark/80 backdrop-blur-md border border-cyan-500/30 px-3 py-1.5 rounded-md">
-        <span class="relative flex h-3 w-3">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3 w-3 bg-cyan-500"></span>
-        </span>
-        <div class="text-xs tracking-wider">
-          <span class="text-slate-400">CLUSTER:</span>
-          <span class="text-cyan-400 font-bold ml-1">US-EAST-GITOPS</span>
-        </div>
-      </div>
-
-      <!-- Right: Interactive Actions -->
-      <div class="flex items-center space-x-3">
-        <!-- Audio Toggle -->
-        <button id="btn-sound" onclick="toggleAudio()" class="bg-cyber-dark/80 hover:bg-cyan-950/60 border border-cyan-500/30 hover:border-cyan-400 text-cyan-400 text-xs px-3 py-1.5 rounded-md transition-all flex items-center gap-2">
-          <svg id="icon-sound" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
-          </svg>
-          <span id="sound-text">AUDIO: ON</span>
-        </button>
-
-        <!-- CRT Toggle -->
-        <button id="btn-crt" onclick="toggleCRT()" class="bg-cyber-dark/80 hover:bg-cyan-950/60 border border-cyan-500/30 hover:border-cyan-400 text-cyan-400 text-xs px-3 py-1.5 rounded-md transition-all">
-          CRT SCANLINES: ON
-        </button>
-      </div>
-    </header>
-
-    <!-- CENTER HUD: The Requested Title -->
-    <main class="my-auto flex flex-col items-center justify-center pointer-events-auto">
-      
-      <!-- Futuristic Glass HUD Card -->
-      <div class="relative max-w-4xl w-full mx-auto p-8 sm:p-14 bg-cyber-glass backdrop-blur-xl border border-cyan-500/30 rounded-2xl neon-border-glow transition-all duration-500 hover:border-cyan-400/60">
-        
-        <!-- Tech Corner Accents -->
-        <div class="absolute -top-1 -left-1 w-6 h-6 border-t-2 border-l-2 border-cyan-400"></div>
-        <div class="absolute -top-1 -right-1 w-6 h-6 border-t-2 border-r-2 border-cyan-400"></div>
-        <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-2 border-l-2 border-cyan-400"></div>
-        <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-2 border-r-2 border-cyan-400"></div>
-
-        <!-- Top Badge -->
-        <div class="flex items-center justify-between mb-6 border-b border-cyan-500/20 pb-3 text-xs tracking-widest text-cyan-400/80">
-          <div class="flex items-center gap-2">
-            <span class="inline-block w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></span>
-            <span>GITOPS PIPELINE ACTIVE</span>
-          </div>
-          <span id="system-time">00:00:00 UTC</span>
-        </div>
-
-        <!-- MAIN TITLE (Typed dynamically) -->
-        <div class="py-4 text-center">
-          <h1 id="typewriter-text" class="font-orbitron text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-wider leading-tight min-h-[1.3em]">
-            <!-- Written by JavaScript -->
-          </h1>
-        </div>
-
-        <!-- Bottom Metadata Ticker -->
-        <div class="mt-8 pt-4 border-t border-cyan-500/20 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-4">
-          <div class="flex items-center space-x-4">
-            <div>NODE: <span class="text-cyan-300 font-bold">K8S-MAIN-01</span></div>
-            <div>LATENCY: <span id="ping-text" class="text-emerald-400 font-bold">14ms</span></div>
-          </div>
-          <div class="text-cyan-500/60 tracking-widest">
-            SECURE CLOUD ENVIRONMENT
-          </div>
-        </div>
-
-      </div>
-    </main>
-
-    <!-- BOTTOM BAR: Telemetry Stats -->
-    <footer class="w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 pointer-events-auto">
-      <div>BUILD STATUS: <span class="text-cyan-400">SUCCESSFUL (0x8F92)</span></div>
-      <div class="flex gap-6">
-        <span>AWS / AZURE / GCP</span>
-        <span>TERRAFORM READY</span>
-        <span>DOCKER CONTAINERS: 12/12</span>
-      </div>
-    </footer>
-
-  </div>
-
-  <!-- JavaScript Logic -->
-  <script>
-    // --- Audio Synthesizer (Web Audio API) ---
-    let audioEnabled = true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) audioCtx = new AudioCtx();
-    }
-
-    function playTechSound(freq = 800, type = 'sine', duration = 0.05) {
-      if (!audioEnabled) return;
-      try {
-        initAudio();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {
-        // Audio playback prevented or unsupported
-      }
-    }
-
-    function toggleAudio() {
-      audioEnabled = !audioEnabled;
-      const btnText = document.getElementById('sound-text');
-      btnText.innerText = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
-      if (audioEnabled) playTechSound(1200, 'triangle', 0.1);
-    }
-
-    // --- CRT Scanlines Toggle ---
-    let crtEnabled = true;
-    function toggleCRT() {
-      crtEnabled = !crtEnabled;
-      const crtLayer = document.getElementById('crt-layer');
-      const crtBtn = document.getElementById('btn-crt');
-      if (crtEnabled) {
-        crtLayer.style.opacity = '0.8';
-        crtBtn.innerText = 'CRT SCANLINES: ON';
-      } else {
-        crtLayer.style.opacity = '0';
-        crtBtn.innerText = 'CRT SCANLINES: OFF';
-      }
-      playTechSound(600, 'square', 0.08);
-    }
-
-    // --- Typewriter Effect ---
-    const targetText = "My Cloud Computing Project - v1";
-    const typewriterElement = document.getElementById('typewriter-text');
-    let charIndex = 0;
-
-    function typeNextChar() {
-      if (charIndex <= targetText.length) {
-        const currentText = targetText.slice(0, charIndex);
-        typewriterElement.innerHTML = currentText + '<span class="terminal-cursor"></span>';
-        playTechSound(400 + Math.random() * 600, 'sine', 0.03);
-        charIndex++;
-        setTimeout(typeNextChar, 70 + Math.random() * 40);
-      } else {
-        // Typing finished: apply neon glow & glitch
-        typewriterElement.innerHTML = targetText;
-        typewriterElement.classList.add('neon-text-glow', 'animate-glitch');
-        playTechSound(1200, 'triangle', 0.2);
-      }
-    }
-
-    // --- Live System Clock & Fake Ping Ticker ---
-    function updateSystemTime() {
-      const now = new Date();
-      document.getElementById('system-time').innerText = now.toUTCString().split(' ')[4] + ' UTC';
-    }
-    setInterval(updateSystemTime, 1000);
-    updateSystemTime();
-
-    setInterval(() => {
-      const pingVal = Math.floor(10 + Math.random() * 8);
-      document.getElementById('ping-text').innerText = `${pingVal}ms`;
-    }, 3000);
-
-    // --- Canvas Cloud Node Particle Physics ---
-    const canvas = document.getElementById('cloud-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let mouse = { x: null, y: null, radius: 150 };
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initParticles();
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.x;
-      mouse.y = e.y;
-    });
-    window.addEventListener('mouseleave', () => {
-      mouse.x = null;
-      mouse.y = null;
-    });
-
-    class Particle {
-      constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.vx = (Math.random() - 0.5) * 1.2;
-        this.vy = (Math.random() - 0.5) * 1.2;
-        this.radius = Math.random() * 2 + 1;
-        this.baseAlpha = Math.random() * 0.5 + 0.3;
-      }
-
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-
-        // Bounce on boundaries
-        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-
-        // Mouse interaction (repulsion)
-        if (mouse.x && mouse.y) {
-          const dx = mouse.x - this.x;
-          const dy = mouse.y - this.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < mouse.radius) {
-            const force = (mouse.radius - dist) / mouse.radius;
-            this.x -= (dx / dist) * force * 3;
-            this.y -= (dy / dist) * force * 3;
-          }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = "#00f0ff";
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "#00f0ff";
+          ctx.fill();
+          ctx.shadowBlur = 0; // Reset blur for performance
         }
       }
 
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#00f0ff';
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = '#00f0ff';
-        ctx.fill();
-        ctx.shadowBlur = 0; // Reset blur for performance
-      }
-    }
-
-    function initParticles() {
-      particles = [];
-      const density = Math.floor((canvas.width * canvas.height) / 12000);
-      for (let i = 0; i < density; i++) {
-        particles.push(new Particle(Math.random() * canvas.width, Math.random() * canvas.height));
-      }
-    }
-
-    function animateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Draw Connections between particles
-      const maxDistance = 130;
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < maxDistance) {
-            const alpha = (1 - dist / maxDistance) * 0.4;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(0, 240, 255, ${alpha})`;
-            ctx.lineWidth = 0.6;
-            ctx.stroke();
-          }
+      function initParticles() {
+        particles = [];
+        const density = Math.floor((canvas.width * canvas.height) / 12000);
+        for (let i = 0; i < density; i++) {
+          particles.push(
+            new Particle(
+              Math.random() * canvas.width,
+              Math.random() * canvas.height,
+            ),
+          );
         }
       }
 
-      // Draw and update particles
-      particles.forEach(p => {
-        p.update();
-        p.draw();
-      });
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      requestAnimationFrame(animateParticles);
-    }
+        // Draw Connections between particles
+        const maxDistance = 130;
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
 
-    // --- On Load Initialization ---
-    window.onload = () => {
-      resizeCanvas();
-      animateParticles();
-      setTimeout(typeNextChar, 500);
-    };
-  </script>
+            if (dist < maxDistance) {
+              const alpha = (1 - dist / maxDistance) * 0.4;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(0, 240, 255, ${alpha})`;
+              ctx.lineWidth = 0.6;
+              ctx.stroke();
+            }
+          }
+        }
 
-</body>
+        // Draw and update particles
+        particles.forEach((p) => {
+          p.update();
+          p.draw();
+        });
+
+        requestAnimationFrame(animateParticles);
+      }
+
+      // --- On Load Initialization ---
+      window.onload = () => {
+        resizeCanvas();
+        animateParticles();
+        setTimeout(typeNextChar, 500);
+      };
+    </script>
+  </body>
 </html>
