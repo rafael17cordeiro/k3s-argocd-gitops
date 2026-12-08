@@ -63,12 +63,12 @@ wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl port-forward svc/cloud-proj
 
 ```powershell
 # 1. Build and push a new versioned image
-docker build -t rafael17cordeiro/cloud-project-web:v5 .
-docker push rafael17cordeiro/cloud-project-web:v5
+docker build -t rafael17cordeiro/cloud-project-web:vX .
+docker push rafael17cordeiro/cloud-project-web:vX
 
 # 2. Update the image tag in k8s/deployment.yaml, then commit and push
 git add .
-git commit -m "Release version 5"
+git commit -m "Release version x"
 git push origin main
 ```
 
