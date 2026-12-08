@@ -21,7 +21,7 @@ Developer ──▶ Docker Hub (Container Registry)
 | Component               | Technology              | Responsibility                                                            |
 | :---------------------- | :---------------------- | :------------------------------------------------------------------------ |
 | **Runtime & Packaging** | Docker (`nginx:alpine`) | Packages static web assets into immutable container images.               |
-| **Image Registry**      | Docker Hub              | Stores versioned images (`rafael17cordeiro/cloud-project-web`).           |
+| **Image Registry**      | Docker Hub              | Stores versioned images (`<dockerhub-user>/<image-name>`).                |
 | **Source of Truth**     | GitHub                  | Hosts application code and declarative Kubernetes manifests.              |
 | **GitOps Operator**     | ArgoCD                  | Monitors Git state and reconciles cluster drift automatically.            |
 | **Orchestration**       | Kubernetes (K3s)        | Handles pod lifecycle, rolling updates, load balancing, and self-healing. |
@@ -44,7 +44,7 @@ k3s-argocd-gitops/
 
 ## Operations Guide
 
-### 1. Environment Setup (Windows + WSL/K3s)
+**Environment Setup (Windows + WSL/K3s)**
 
 Ensure **Docker Desktop** is running, configure kubeconfig permissions, and open local port-forwarding tunnels:
 
@@ -59,20 +59,20 @@ wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl port-forward svc/argocd-ser
 wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl port-forward svc/cloud-project-service 8081:80'
 ```
 
-### 2. Release & Deployment Workflow
+**Release & Deployment Workflow**
 
 ```powershell
 # 1. Build and push a new versioned image
-docker build -t rafael17cordeiro/cloud-project-web:v5 .
-docker push rafael17cordeiro/cloud-project-web:v5
+docker build -t <dockerhub-user>/<image-name>:<tag> .
+docker push <dockerhub-user>/<image-name>:<tag>
 
 # 2. Update the image tag in k8s/deployment.yaml, then commit and push
 git add .
-git commit -m "Release version 5"
+git commit -m "Release <version>"
 git push origin main
 ```
 
-### 3. Cluster Verification
+**Cluster Verification**
 
 ```powershell
 # Check pod health and rollout status
