@@ -21,7 +21,7 @@ Developer ──▶ Docker Hub (Container Registry)
 | Component               | Technology              | Responsibility                                                            |
 | :---------------------- | :---------------------- | :------------------------------------------------------------------------ |
 | **Runtime & Packaging** | Docker (`nginx:alpine`) | Packages static web assets into immutable container images.               |
-| **Image Registry**      | Docker Hub              | Stores versioned images (`<dockerhub-user>/<image-name>`).                |
+| **Image Registry**      | Docker Hub              | Stores versioned images (`rafael17cordeiro/cloud-project-web`).           |
 | **Source of Truth**     | GitHub                  | Hosts application code and declarative Kubernetes manifests.              |
 | **GitOps Operator**     | ArgoCD                  | Monitors Git state and reconciles cluster drift automatically.            |
 | **Orchestration**       | Kubernetes (K3s)        | Handles pod lifecycle, rolling updates, load balancing, and self-healing. |
@@ -63,12 +63,12 @@ wsl sh -c 'export KUBECONFIG=~/.kube/config; kubectl port-forward svc/cloud-proj
 
 ```powershell
 # 1. Build and push a new versioned image
-docker build -t <dockerhub-user>/<image-name>:<tag> .
-docker push <dockerhub-user>/<image-name>:<tag>
+docker build -t rafael17cordeiro/cloud-project-web:v5 .
+docker push rafael17cordeiro/cloud-project-web:v5
 
 # 2. Update the image tag in k8s/deployment.yaml, then commit and push
 git add .
-git commit -m "Release <version>"
+git commit -m "Release version 5"
 git push origin main
 ```
 
